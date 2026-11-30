@@ -1,0 +1,2 @@
+create_project_lib(simple_algorithm)
+target_link_libraries(simple_algorithm PUBLIC structure)

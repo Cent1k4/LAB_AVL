@@ -1,0 +1,2 @@
+create_project_lib(algorithm_AVL)
+target_link_libraries(algorithm_AVL PUBLIC structure)
