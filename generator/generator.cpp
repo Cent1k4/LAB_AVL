@@ -73,3 +73,19 @@ std::vector<Segment> readConsole() {
     }
     return segs;
 }
+
+std::vector<Segment> readFile(const std::string& filename) {
+    std::vector<Segment> segs;
+    std::ifstream in(filename);
+    if (!in.is_open()) {
+        std::cerr << "Не удалось открыть файл: " << filename << "\n";
+        return segs;
+    }
+
+    double x1, y1, x2, y2;
+    int id = 0;
+    while (in >> x1 >> y1 >> x2 >> y2) {
+        segs.push_back({ {x1, y1}, {x2, y2}, id++ });
+    }
+    return segs;
+}

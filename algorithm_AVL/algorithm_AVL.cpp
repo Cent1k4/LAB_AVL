@@ -8,18 +8,19 @@ struct Event {
     int index;
 };
 
-bool compareEvents(Event a, Event b) {
-    if (a.x < b.x) 
+bool compareEvents(const Event& a, const Event& b) {
+    if (a.x < b.x)
         return true;
-    if (a.x > b.x) 
+    if (a.x > b.x)
         return false;
     return a.isLeft > b.isLeft;
 }
 
 std::pair<int, int> findIntersectionAVL(const std::vector<Segment>& segments) {
     std::vector<Event> events;
+    events.reserve(segments.size() * 2);
 
-    for (int i = 0; i < segments.size(); i++) {
+    for (int i = 0; i < static_cast<int>(segments.size()); i++) {
         double x1 = segments[i].p1.x;
         double x2 = segments[i].p2.x;
 
@@ -36,33 +37,22 @@ std::pair<int, int> findIntersectionAVL(const std::vector<Segment>& segments) {
     std::sort(events.begin(), events.end(), compareEvents);
 
     AVL tree;
-    for (int i = 0; i < events.size(); i++) {
-        Event e = events[i];
-        Segment s = segments[e.index];
+    for (const auto& ev : events) {
+        const Segment& s = segments[ev.index];
 
-        if (e.isLeft) {
-            tree.insert(s, e.x);
-
-            const Segment* above = tree.findAbove(s, e.x);
-            const Segment* below = tree.findBelow(s, e.x);
-
-            if (above != nullptr && doIntersect(s, *above)) {
-                return { s.id, above->id };
-            }
-            if (below != nullptr && doIntersect(s, *below)) {
-                return { s.id, below->id };
-            }
+        if (ev.isLeft) {
+            tree.insert(s, ev.x);
+            const Segment* above = tree.findAbove(s, ev.x);
+            const Segment* below = tree.findBelow(s, ev.x);
+            if (above && doIntersect(*above, s)) return { above->id, s.id };
+            if (below && doIntersect(*below, s)) return { below->id, s.id };
         }
         else {
-            const Segment* above = tree.findAbove(s, e.x);
-            const Segment* below = tree.findBelow(s, e.x);
-
-            if (above != nullptr && below != nullptr && doIntersect(*above, *below)) {
-                return { above->id, below->id };
-            }
-            tree.remove(s, e.x);
+            const Segment* above = tree.findAbove(s, ev.x);
+            const Segment* below = tree.findBelow(s, ev.x);
+            if (above && below && doIntersect(*above, *below)) return { above->id, below->id };
+            tree.remove(s, ev.x);
         }
     }
-
     return { -1, -1 };
 }
